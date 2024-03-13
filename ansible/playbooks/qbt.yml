@@ -1,0 +1,12 @@
+---
+- hosts: pi01
+  roles:
+    - role: qbittorrent
+      tags: qbittorrent
+      vars:
+        qbittorrent_download_folder: {{ secrets.qbt_download_folder }}
+        qbittorrent_vpn_username: "{{ secrets.vpn_username }}"
+        qbittorrent_vpn_password: "{{ secrets.vpn_password }}"
+        qbittorrent_vpn_countries: "{{ secrets.vpn_countries }}"
+        qbittorrent_vpn_provider: "{{ secrets.vpn_provider }}"
+  

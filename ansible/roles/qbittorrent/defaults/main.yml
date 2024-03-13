@@ -1,0 +1,5 @@
+---
+qbittorrent_folder: "/home/{{ ansible_ssh_user }}/qbittorrent"
+qbittorrent_config_folder: "{{ qbittorrent_folder }}/config"
+qbittorrent_ui_port: 8089
+qbittorrent_vpn_regions: US

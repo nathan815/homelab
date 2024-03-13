@@ -1,0 +1,46 @@
+---
+version: "3.3"
+services:
+  vpn:
+    container_name: gluetun_vpn
+    image: qmcgaw/gluetun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "{{ qbittorrent_ui_port }}:{{ qbittorrent_ui_port }}" # QbitTorrent UI
+      - "51420:51420" # QbitTorrent
+      - "51420:51420/udp" # QbitTorrent
+    environment:
+      - VPN_SERVICE_PROVIDER={{ qbittorrent_vpn_provider }}
+      - OPENVPN_USER={{ qbittorrent_vpn_username }}
+      - OPENVPN_PASSWORD={{ qbittorrent_vpn_password }}
+      - SERVER_COUNTRIES={{ qbittorrent_vpn_countries }}
+      - VPN_TYPE=openvpn
+    restart: always
+    healthcheck:
+      test: ping 1.1.1.1  # If internet is unreachable then the VPN is disconnected
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+
+  qbittorrent:
+    container_name: qbittorrent
+    image: linuxserver/qbittorrent:4.5.2
+    network_mode: "service:vpn"
+    depends_on:
+      - vpn
+    environment:
+      - WEBUI_PORT={{ qbittorrent_ui_port }}
+      - PUID={{ unix_user_id }}
+      - PGID={{ unix_group_id }}
+      - TZ=America/New_York
+    volumes:
+      - "{{ qbittorrent_config_folder }}:/config"
+      - "{{ qbittorrent_download_folder }}:/downloads"
+      - "/media/plexmedia01:/plexmedia01"
+    restart: always
+    healthcheck:
+      test: curl -s http://localhost:{{ qbittorrent_ui_port }}/api/v2/app/version
+      interval: 20s
+      timeout: 10s
+      start_period: 30s
