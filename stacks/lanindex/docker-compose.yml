@@ -3,7 +3,7 @@ version: "3"
 
 services:
 
-  # Home Index - http://home.lan/
+  # Home Dashboard - https://lan.nathancj.com
   lanindex:
     image: ncr.lan:80/lanindex
     platform: linux/arm64

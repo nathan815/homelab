@@ -1,16 +1,25 @@
 services:
   nginx-internal:
-    image: nginx
+    image: jonasal/nginx-certbot:latest
     container_name: nginx-internal
-    restart: always
+    restart: no
     networks:
       - internal-proxy-net
     volumes:
-      - ./config/nginx_internal.conf:/etc/nginx/conf.d/default.conf
-      - ./config/includes:/etc/nginx/conf.d/includes
+      - ./config/internal:/etc/nginx/user_conf.d
+      # - ./config/default.conf:/etc/nginx/user_conf.d/default.conf
+      - ./config/includes:/etc/nginx/includes
       - ./html:/usr/share/nginx/html
+      - ./data/internal_etc_letsencrypt:/etc/letsencrypt
+      - ./cloudflare.ini:/etc/letsencrypt/cloudflare.ini
     ports:
       - 80:80
+      - 443:443
+    environment:
+      CERTBOT_EMAIL: ${CERTBOT_EMAIL}
+      STAGING: 0
+      DEBUG: 1
+      CERTBOT_AUTHENTICATOR: dns-cloudflare
     healthcheck:
       test: curl -s http://localhost:80
       interval: 30s
@@ -24,11 +33,12 @@ services:
     networks: 
       - public-proxy-net
     volumes:
-      - ./config/nginx_public.conf:/etc/nginx/conf.d/default.conf
+      - ./config/public/nginx_public.conf:/etc/nginx/conf.d/default.conf
       - ./config/includes:/etc/nginx/conf.d/includes
       - ./html:/usr/share/nginx/html
     ports:
       - 8000:80
+      - 8443:443
     healthcheck:
       test: curl -s http://localhost:80
       interval: 30s
