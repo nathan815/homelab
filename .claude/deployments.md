@@ -53,7 +53,7 @@ docker-compose -f docker-compose.yml up -d
 
 ## Standard Playbooks & When to Use Them
 
-Run from `ansible/` directory. Assumes an Ansible docker container is built; use `ansible_playbook.sh` wrapper.
+Run from `ansible/` directory with the `ansible_playbook.sh` wrapper. It uses `uv` (no Docker needed): the first run installs ansible and the galaxy roles into `ansible/.galaxy/`.
 
 ### `base.yml`
 - **What**: Installs base software (Cockpit, Node Exporter, cAdvisor)
@@ -81,9 +81,10 @@ Run from `ansible/` directory. Assumes an Ansible docker container is built; use
 - **What**: Zigbee2MQTT setup
 - **When**: Initial octoprint.lan setup
 
-### `mounts.yml`
-- **What**: NFS/SMB mounts for shared storage
-- **When**: After core services running
+### Media drive mount (`plex-media-mounts` role)
+- **What**: Mounts the Plex media drive at `/media/plexmedia01` on docker.lan (the drive is passed through to the VM; it must never also be mounted on the Proxmox host)
+- **When**: Part of `media-services.yml`; run on its own with `--tags mounts`
+- **Related**: the `docker-requires-mounts` role (in `base.yml`, tag `docker-mounts`) makes Docker wait for hosts' `docker_required_mounts` before starting
 
 ## Secrets Management
 
