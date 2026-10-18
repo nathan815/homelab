@@ -8,14 +8,15 @@ when:
 
 steps:
   deploy:
-    image: alpine:3
+    image: alpine:3@sha256:294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6
     environment:
       KOMODO_URL: http://pi01.lan:9120
       KOMODO_API_KEY:
         from_secret: komodo_api_key
       KOMODO_API_SECRET:
         from_secret: komodo_api_secret
-    # The logic lives in a script: Woodpecker pre-processes ${...} in commands.
+    # The logic lives in a script: Woodpecker substitutes dollar-brace variables
+    # everywhere in this file (comments too), which would mangle shell code.
     commands:
       - apk add --no-cache curl jq
       - sh ci/komodo-deploy.sh

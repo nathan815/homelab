@@ -7,15 +7,16 @@ networks:
 
 services:
   uptime-kuma:
-    image: louislam/uptime-kuma:2.0.0-beta-slim.1
+    image: louislam/uptime-kuma:2.0.0-beta-slim.1@sha256:a135a59491db8a6d44567d4da738b8b1e114ff75ea01cee47e07c02128258b6d
     volumes:
-      - /opt/stacks/monitoring/uptimekuma_data:/app/data
+      # Outside /opt/stacks/monitoring: Komodo owns that folder (git clone)
+      - /mnt/data1/monitoring-data/uptime-kuma:/app/data
     ports:
       - 3002:3001
     restart: unless-stopped
 
   prometheus:
-    image: prom/prometheus
+    image: prom/prometheus:v3.15.0@sha256:efd719c99d83b060d9daefdcf00360461adf279f45ef5391f8d111892118753e
     container_name: prometheus
     user: root
     command:
@@ -23,11 +24,13 @@ services:
       - '--web.enable-admin-api'
       - '--storage.tsdb.retention.time=365d'
     ports:
-      - "{{ monitoring_prometheus_port }}:9090"
+      - "${PROMETHEUS_PORT}:9090"
     restart: always
     volumes:
       - ./prometheus:/etc/prometheus
       - /mnt/data1/monitoring-data/prometheus:/prometheus
+    secrets:
+      - home_assistant_token
     networks:
       - back-tier
     healthcheck:
@@ -35,16 +38,17 @@ services:
       interval: 10s
 
   grafana:
-    image: grafana/grafana
+    image: grafana/grafana:13.2.4@sha256:dbbc38ea21103cefb50396340cd88afec779c7e070b0a7bf5a75b4ce46651d3f
     container_name: grafana
     ports:
-      - "{{ monitoring_grafana_port }}:3000"
+      - "${GRAFANA_PORT}:3000"
     restart: always
     depends_on:
       - prometheus
     environment:
-      - GF_SECURITY_ADMIN_USER={{ monitoring_grafana_admin_username }}
-      - GF_SECURITY_ADMIN_PASSWORD={{ monitoring_grafana_admin_password }}
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER}
+      # Password only applies when Grafana creates its database (first start)
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD?set GRAFANA_ADMIN_PASSWORD}
       - GF_SECURITY_ALLOW_EMBEDDING=true
       #- GF_SECURITY_COOKIE_SAMESITE=none
       #- GF_SECURITY_COOKIE_SECURE=true
@@ -62,7 +66,7 @@ services:
       interval: 10s
 
   internet_ping:
-    image: prom/blackbox-exporter:latest
+    image: prom/blackbox-exporter:v0.29.0@sha256:9613f2884689b6fad9f1939f6a3b0388c93a022cfaededb19545b329b5c83dea
     container_name: internet-ping
     restart: always
     volumes:
@@ -83,7 +87,7 @@ services:
       interval: 30s
 
   internet_speedtest:
-    image: miguelndecarvalho/speedtest-exporter:latest
+    image: miguelndecarvalho/speedtest-exporter:v3.5.4@sha256:f1064d49124c7fc45faabb87c6c876a2fd04e92b3dc14d4b871301217ba30fed
     container_name: internet-speedtest
     restart: always
     expose:
@@ -97,3 +101,11 @@ services:
 
 volumes:
   grafana_data:
+    # Pinned to the name the Ansible-deployed project (~/monitoring) created
+    name: monitoring_grafana_data
+
+secrets:
+  # Mounted at /run/secrets/home_assistant_token (read via credentials_file in
+  # prometheus.yml). Value comes from the stack's .env, never committed.
+  home_assistant_token:
+    environment: HOME_ASSISTANT_TOKEN
