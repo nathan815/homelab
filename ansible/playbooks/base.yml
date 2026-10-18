@@ -17,6 +17,14 @@
         group: "{{ ansible_ssh_user }}"
       tags: dirs
 
+    - name: Create /opt/appdata (runtime data for stacks, outside Komodo-managed /opt/stacks)
+      ansible.builtin.file:
+        path: /opt/appdata
+        state: directory
+        owner: "{{ ansible_ssh_user }}"
+        group: "{{ ansible_ssh_user }}"
+      tags: dirs
+
   roles:
     - role: geerlingguy.node_exporter
       tags: [node-exporter]

@@ -15,11 +15,20 @@
 
 ## Migrating a stack
 Komodo clones git-backed stacks into `/opt/stacks/<stack>` on the host, the same directory Ansible's `deploy-stack` role copies to. Neither tool can use the folder while the other's copy is there (a plain-files folder makes Komodo fail with "not a git repository" / "Failed to write / clone compose file"). **Stacks with runtime data in the stack folder (relative `./data/...` mounts: `media-system`, `adguardhome`, `container-mgmt`, `dashkiosk`, `upsnap`, `viewtube`) must NOT be migrated this way yet.** Moving the folder aside takes the data with it, and the service would start empty; in git mode the folder is also Komodo's to re-clone. Move the data to a host path outside `/opt/stacks` first (tracked in #9). `lanindex` has no volumes and is safe. Per stack:
-0. Check the stack's compose file for relative `./data` mounts; if any, do #9 for it first.
+0. Check the stack's compose file for relative `./data` mounts; if any, do the data move below first (#9).
 1. Add a `[[stack]]` block (git mode) and sync.
 2. Remove the stack from `ansible/playbooks/*.yml` so Ansible stops writing to it.
 3. On the host, move the Ansible-copied folder aside: `sudo mv /opt/stacks/<stack> /opt/stacks/<stack>.ansible-bak` (the running containers are unaffected).
 4. Redeploy from Komodo, confirm, then delete the `.ansible-bak` folder.
+
+### Moving a stack's runtime data (#9)
+Runtime data lives in `${APPDATA_DIR:-/opt/appdata}/<stack>/...` (created by `ansible/playbooks/base.yml` and `stacks/init_data.sh`), never in the stack folder. One stack at a time, on the host, after the stack's compose change is deployed to the host but before the stack starts from it:
+1. `cd /opt/stacks/<stack> && docker compose down`
+2. Back up: `sudo cp -a data data.bak`
+3. Move: `sudo mkdir -p /opt/appdata/<stack> && sudo rsync -a data/ /opt/appdata/<stack>/` (match the subpaths in the compose file; for single-file mounts such as filebrowser's `filebrowser.db`, copy the file first so Docker doesn't create a directory).
+4. `docker compose up -d`, then confirm the service still has its data (Plex library, AdGuard config, etc.).
+5. Keep `data.bak` until the stack has run fine for a while. Rollback: `down`, restore the previous compose file, `up -d`.
+`stacks/.gitignore` keeps ignoring `data` as a safety net.
 
 ## Deploy flow
 push to main -> `.github/workflows/deploy.yml`:
