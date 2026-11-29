@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/kometa-team/kometa/nightly/json-schema/config-schema.json
-# Kometa config: automatic Plex collections. Mounted read-only into the kometa
-# container; secrets come from KOMETA_* env vars (see docker-compose.yml).
+# Kometa config: automatic Plex collections. kometa/run.sh copies it into the
+# container before each run; secrets come from KOMETA_* env vars (docker-compose.yml).
 # Default collection files: https://kometa.wiki/en/latest/defaults/collections/
 # Library names below must match the Plex library names exactly.
 

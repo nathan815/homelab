@@ -14,7 +14,8 @@ tab is where results show up, and the log is where problems show up.
 | What | Where |
 |---|---|
 | Service definition | `stacks/media-system/docker-compose.yml` (service `kometa`) |
-| Collection config | `stacks/media-system/kometa/config.yml` (in git, mounted read-only at `/config/config.yml`) |
+| Collection config | `stacks/media-system/kometa/config.yml` (in git; the `kometa/` folder is mounted read-only at `/repo`) |
+| Scheduler | `stacks/media-system/kometa/run.sh`, the container entrypoint: copies `/repo/config.yml` to `/config/config.yml` and runs Kometa at each `KOMETA_TIMES` |
 | Secrets wiring | `komodo/komodo.toml`, media-system stack: `PLEX_TOKEN = [[MEDIA_PLEX_TOKEN]]`, `TMDB_API_KEY = [[MEDIA_TMDB_API_KEY]]` |
 | Logs and cache on the host | `/opt/appdata/media-system/kometa/` on docker-main (`logs/meta.log`) |
 | Host | docker-main, reached over SSH as `nathan@docker.lan` (`docker-main` is only the Komodo name and does not resolve) |
@@ -67,7 +68,7 @@ docs at https://kometa.wiki/en/latest/defaults/collections/ list them.
 Some defaults need another service configured in `config.yml` first:
 `trakt`/`imdb` charts and `tautulli` need their own connection blocks (Trakt
 needs an OAuth flow that writes tokens into the config, which doesn't work with
-this read-only, git-managed setup without extra work). Say so before adding
+this git-managed setup, because run.sh overwrites `/config/config.yml` before every run). Say so before adding
 one of these rather than adding a file that will fail.
 
 Global behaviour in `settings:` is deliberate:
@@ -125,8 +126,15 @@ Reading the results:
 - An empty `logs/` folder just means no run has happened yet. It runs daily at
   `KOMETA_TIMES` (default 04:00, America/Detroit). `docker logs kometa` stays
   quiet while it waits.
-- A 0-byte `config.yml` in the host appdata folder is normal; it's the
-  bind-mount target, and the real file is mounted over it.
+- `docker logs kometa` shows `Next Kometa run: <time>` from run.sh while it
+  waits; Kometa's own output goes to `logs/meta.log`.
+- `config.yml` in the host appdata folder is a working copy that Kometa
+  fills with default settings. Edits there are lost on the next run; change
+  the repo file instead.
+- `Read-only file system: '/config/config.yml'` means Kometa is reading the
+  config straight from a read-only mount. Kometa saves missing defaults back
+  into its config on every load, so it needs a writable copy; that's why
+  run.sh exists. Don't "simplify" it back to a read-only bind mount.
 - An error saying a library wasn't found → library name mismatch.
 - 401 from Plex → bad or rotated Plex token. 401 from TMDb → wrong TMDb value
   (often the read access token instead of the API key).
@@ -142,7 +150,7 @@ wait for an explicit OK in chat. That includes:
 
 - Starting an immediate run (Kometa then edits Plex collections):
   ```bash
-  ssh nathan@docker.lan 'docker exec kometa /.venv/bin/python3 /kometa.py --run'
+  ssh nathan@docker.lan "docker exec kometa sh -c 'cp /repo/config.yml /config/config.yml && /.venv/bin/python3 /kometa.py --run'"
   ```
   Add `--run-libraries "Nateflix Movies"` (pipe-separated for several) to
   limit it to one library, which is much faster when testing a change.
