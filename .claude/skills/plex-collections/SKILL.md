@@ -15,7 +15,7 @@ tab is where results show up, and the log is where problems show up.
 |---|---|
 | Service definition | `stacks/media-system/docker-compose.yml` (service `kometa`) |
 | Collection config | `stacks/media-system/kometa/config.yml` (in git; the `kometa/` folder is mounted read-only at `/repo`) |
-| Scheduler | `stacks/media-system/kometa/run.sh`, the container entrypoint: copies `/repo/config.yml` to `/config/config.yml` and runs Kometa at each `KOMETA_TIMES` |
+| Scheduler | `stacks/media-system/kometa/run.sh`, the container entrypoint: copies `/repo/config.yml` to `/config/config.yml` and runs Kometa at each `KOMETA_TIMES`; `run.sh now` does one run. Runs hold a lock (`/config/.run.lock`), so overlapping runs are skipped |
 | Secrets wiring | `komodo/komodo.toml`, media-system stack: `PLEX_TOKEN = [[MEDIA_PLEX_TOKEN]]`, `TMDB_API_KEY = [[MEDIA_TMDB_API_KEY]]` |
 | Logs and cache on the host | `/opt/appdata/media-system/kometa/` on docker-main (`logs/meta.log`) |
 | Host | docker-main, reached over SSH as `nathan@docker.lan` (`docker-main` is only the Komodo name and does not resolve) |
@@ -74,6 +74,11 @@ one of these rather than adding a file that will fail.
 Global behaviour in `settings:` is deliberate:
 - `sync_mode: sync` removes items that drop off a list (e.g. no longer trending).
 - `minimum_items: 2` with `delete_below_minimum: true` stops single-movie "franchises".
+- `show_missing: false` and `save_report: false` turn off the "missing items"
+  report. With it on, Kometa looks up every listed title the library doesn't
+  own on TMDb (about 4 per second). The streaming lists hold thousands of
+  titles each (Prime Video about 9,900), so one run took hours. Turning it
+  back on, or adding Radarr/Sonarr `add_missing`, brings that cost back.
 
 Overlays (4K/HDR badges, ratings on posters) go under `overlay_files:` per
 library. They rewrite poster images in Plex, so mention that to the user and
@@ -140,8 +145,16 @@ Reading the results:
   (often the read access token instead of the API key).
 - Connection refused to `host.docker.internal:32400` → Plex is down, or the
   `extra_hosts: host-gateway` line was lost (Plex uses host networking).
-- In Plex: library → Collections tab. A first run on a large library takes
-  10-30 minutes.
+- In Plex: library → Collections tab.
+- Franchise collections (`franchise`, a `tmdb_collection` dynamic collection)
+  come out empty on the very first run, with `No TMDb ID for Guid: plex://...`
+  for every movie and "TMDb Collections Dynamic Collection Failed". Kometa
+  builds that list before it has mapped Plex items to TMDb IDs; the mapping is
+  cached during the run (`guids_map` in `/config/config.cache`), so the next
+  run works. It is not a Plex metadata problem if Plex's own GUIDs include
+  `tmdb://` IDs.
+- "A Kometa run is already in progress; skipping this one" in
+  `docker logs kometa` means the lock did its job.
 
 ## Actions that change live state (ask first)
 
@@ -150,7 +163,7 @@ wait for an explicit OK in chat. That includes:
 
 - Starting an immediate run (Kometa then edits Plex collections):
   ```bash
-  ssh nathan@docker.lan "docker exec kometa sh -c 'cp /repo/config.yml /config/config.yml && /.venv/bin/python3 /kometa.py --run'"
+  ssh nathan@docker.lan 'docker exec kometa sh /repo/run.sh now'
   ```
   Add `--run-libraries "Nateflix Movies"` (pipe-separated for several) to
   limit it to one library, which is much faster when testing a change.
