@@ -41,3 +41,7 @@ settings:
   sync_mode: sync             # drop items that leave a list (e.g. no longer trending)
   minimum_items: 2            # skip franchise collections with only one owned movie
   delete_below_minimum: true
+  # Don't look up every listed title we don't own. That lookup is only for the
+  # "missing" report, and it made the streaming lists take hours.
+  show_missing: false
+  save_report: false

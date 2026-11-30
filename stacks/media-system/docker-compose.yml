@@ -32,7 +32,7 @@ services:
     # Builds Plex collections (franchises, genres, trending, ...) from kometa/config.yml.
     # kometa/run.sh runs it at KOMETA_TIMES, copying config.yml into /config first
     # (Kometa writes defaults back into its config, so it can't be read-only).
-    # Run now: docker exec kometa sh -c 'cp /repo/config.yml /config/config.yml && /.venv/bin/python3 /kometa.py --run'
+    # Run now: docker exec kometa sh /repo/run.sh now
     image: kometateam/kometa:v2.5.5@sha256:864cec57d099c71a26a5a5ce2784d34d9b53874c91269c3a12df3949eab96562
     container_name: kometa
     restart: unless-stopped
