@@ -1,7 +1,7 @@
 ---
 services:
   plex:
-    image: lscr.io/linuxserver/plex:1.43.5@sha256:31e4c2de666cd130bc389133b6c63af08912559d992370e52822f8f229185aef
+    image: lscr.io/linuxserver/plex:1.43.6@sha256:45555824a9d1559dea24d68a41fa2feed4dfccd584a87314530add33585451ea
     container_name: plex
     restart: always
     network_mode: host
@@ -52,7 +52,7 @@ services:
       - "./kometa:/repo:ro"
 
   tautulli:
-    image: ghcr.io/tautulli/tautulli:v2.19.1@sha256:239cd6dbc429a0eb441bdf88a7a015871e2d4d6e02b6e6039af30c0487528a8e
+    image: ghcr.io/tautulli/tautulli:v2.19.2@sha256:ace097d989148687f565cf752fb587fba98e2fdda45448667e8ab3f95322b811
     container_name: plex-tautulli
     labels:
       homelab.backup: "true"
@@ -87,7 +87,7 @@ services:
       start_period: 60s
 
   wizarr:
-    image: ghcr.io/wizarrrr/wizarr:v2026.10.1@sha256:08f2c6de534ec7d36d39a4f55b7c5c379021ca881dc519c702aad0ddafbdc67a
+    image: ghcr.io/wizarrrr/wizarr:v2026.12.0@sha256:cb78c7c581229792c3534bd1a720b586aeb14347532a08d27888fe11610c623f
     container_name: plex-wizarr
     labels:
       homelab.backup: "true"
@@ -213,7 +213,7 @@ services:
     container_name: qbt
     labels:
       homelab.backup: "true"
-    image: linuxserver/qbittorrent:5.3.1@sha256:1fa2f9692501f27ce51c4fffd771d63ec38f1163cb648941c324344b7c5a3915
+    image: linuxserver/qbittorrent:5.3.1@sha256:d8a89f6696f87d5c8490cdea6c18ce997841dd86444920c17989eb4faddd345a
     restart: always
     network_mode: "service:gluetun-vpn"
     depends_on:
