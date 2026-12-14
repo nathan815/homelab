@@ -8,6 +8,11 @@ updates:
     groups:
       stack-images:
         patterns: ["*"]
+        # AdGuard Home is the LAN DNS (pi01) and auto-deploys on merge, so its
+        # bumps come in their own PR to be reviewed and merged on their own.
+        exclude-patterns: ["adguard/adguardhome"]
+      adguardhome:
+        patterns: ["adguard/adguardhome"]
     # Majors that need a planned migration. Remove an entry once that
     # migration is done so dependabot tracks the new major again.
     ignore:
