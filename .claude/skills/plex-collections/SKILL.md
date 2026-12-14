@@ -162,6 +162,11 @@ Per the user's standing rule, merges, deploys and anything that changes a host
 wait for an explicit OK in chat. That includes:
 
 - Starting an immediate run (Kometa then edits Plex collections):
+  preferably the Komodo procedure **Run Kometa** (Run button in Komodo, or
+  its webhook). It runs `run.sh now` in a one-off container via
+  `RunStackService`. Over the Komodo API:
+  `{"type":"RunProcedure","params":{"procedure":"Run Kometa"}}` (request
+  shape: `ci/komodo-deploy.sh`). Fallback over SSH:
   ```bash
   ssh nathan@docker.lan 'docker exec kometa sh /repo/run.sh now'
   ```

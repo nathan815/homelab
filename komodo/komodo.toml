@@ -409,6 +409,24 @@ executions = [
 
 ##
 
+# One Kometa run on demand (Plex collections), instead of SSH + docker exec.
+# Runs `run.sh now` in a one-off kometa container (docker compose run). It
+# takes the same /config/.run.lock as the scheduled 04:00 run, so it's
+# skipped if a run is already going. Start it with the Run button, or the
+# webhook (Config -> Webhooks; signed with KOMODO_WEBHOOK_SECRET, branch main).
+[[procedure]]
+name = "Run Kometa"
+description = "Build and sync the Plex collections now (Kometa, media-system stack)."
+tags = ["media"]
+config.webhook_enabled = true
+
+[[procedure.config.stage]]
+name = "Run Kometa"
+enabled = true
+executions = [
+  { execution.type = "RunStackService", execution.params.stack = "media-system", execution.params.service = "kometa", execution.params.command = ["now"], execution.params.no_deps = true, execution.params.no_tty = true, enabled = true }
+]
+
 # The "homelab" resource_sync itself is deliberately NOT declared here: a sync
 # can't update its own resource while it is running ("resource busy"). It is
 # defined once in the Komodo UI; its config is recorded in komodo/bootstrap.toml
