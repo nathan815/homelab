@@ -3,7 +3,7 @@ services:
   # and https://paste.lan.nathancj.com (LAN). Runs on docker-main (docker.lan).
   privatebin:
     container_name: privatebin
-    image: privatebin/nginx-fpm-alpine:2.1.1@sha256:9fbcc4d5671b974cafb55948d6fc3ab9eaf77f0c39271a50a16dd71bd4c4d3e6
+    image: privatebin/nginx-fpm-alpine:2.1.1@sha256:432163f3560adcb2179a2d73a4f94c9665fa17d8e2f73ea98e895bd5a459c83d
     restart: always
     ports:
       - "${PRIVATEBIN_PORT:-8091}:8080"

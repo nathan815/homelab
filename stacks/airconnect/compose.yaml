@@ -3,7 +3,7 @@ name: airconnect
 services:
   airconnect:
     network_mode: host
-    image: 1activegeek/airconnect:1.12.4@sha256:9bc574b8a4534c8882c4f007694ee2ba45a468164e5ddf2b4a5fa59953122eb2
+    image: 1activegeek/airconnect:1.12.4@sha256:9933b09868af8051a4e53e94c989cccf1c65307aec1908746e6b6aa46ed7a759
     volumes:
       - /opt/stacks_data/airconnect:/config
     environment:
