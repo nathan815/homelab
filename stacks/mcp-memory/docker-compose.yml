@@ -9,7 +9,7 @@ services:
   #               asks for MCP_API_KEY, so only someone holding it can approve.
   # SQLite + sqlite-vec storage, embeddings run locally (ONNX all-MiniLM-L6-v2).
   mcp-memory:
-    image: doobidoo/mcp-memory-service:13.2.2-slim@sha256:cf588c9e59ec0e997e0be3a0184acd5ea5d4a6a77aa8734104de5c1a9640cd3b
+    image: doobidoo/mcp-memory-service:13.3.0-slim@sha256:48495e1e204212b79205e4ff905c29fa99d32fd73a98da6badc40c85620280ea
     container_name: mcp-memory
     labels:
       homelab.backup: "true"
@@ -59,7 +59,7 @@ services:
   # (same tag as stacks/simplifi-mcp). Everything but /mcp/health and the OAuth
   # discovery/consent pages requires the API key or an OAuth token.
   tailscale:
-    image: tailscale/tailscale:v1.106.4@sha256:f35eb2bb8142b452a8f3bd04b163406200c3a28cb11437b539efdec9bad23a9c
+    image: tailscale/tailscale:v1.106.5@sha256:9119cc18a8d35d208f30dab95072c4311516c05f2419bc58b6f380008d10b387
     container_name: mcp-memory-tailscale
     restart: always
     depends_on:

@@ -1,6 +1,6 @@
 services:
   nginx-internal:
-    image: nginx:1.31.10@sha256:a786635fd3c7b9a57ea089ab1c0713e510f3b548b65fe699ce3d59e4a926b37e
+    image: nginx:1.31.11@sha256:cacb487b866d9ff19a3c0080eff3cd5279eb9fdf7cb87a8d7b2a48670c558d05
     container_name: nginx-internal
     restart: always
     # Wraps the stock entrypoint to reload nginx when certbot renews the cert
@@ -30,7 +30,7 @@ services:
   # certonly --keep-until-expiring is idempotent: it issues on first run and renews within 30 days of expiry.
   # Cert storage and the API token live under /opt/appdata/nginx-proxy (created by Ansible), outside this stack folder.
   certbot:
-    image: certbot/dns-cloudflare:v5.10.0@sha256:6d5e1e84f687ce81786c97cbeccb9dda94d86bbb29a81dbb85527bd68008d77d
+    image: certbot/dns-cloudflare:v5.11.0@sha256:34ff7178615b444b6b7d5fe5e69c760c15fa5eaf138a0e3931542c2bc28a5a54
     container_name: certbot-lan
     restart: always
     labels:
@@ -58,7 +58,7 @@ services:
       timeout: 5s
 
   nginx-public:
-    image: nginx:1.31.10@sha256:a786635fd3c7b9a57ea089ab1c0713e510f3b548b65fe699ce3d59e4a926b37e
+    image: nginx:1.31.11@sha256:cacb487b866d9ff19a3c0080eff3cd5279eb9fdf7cb87a8d7b2a48670c558d05
     container_name: nginx-public
     restart: always
     networks: 
