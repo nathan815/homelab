@@ -1,7 +1,7 @@
 ---
 services:
   plex:
-    image: lscr.io/linuxserver/plex:1.43.6@sha256:45555824a9d1559dea24d68a41fa2feed4dfccd584a87314530add33585451ea
+    image: lscr.io/linuxserver/plex:1.43.6@sha256:67a0607a3f48c68bc88d6be7973b23cda4ee83abea72b62e9a234c9e14d6b0df
     container_name: plex
     restart: always
     network_mode: host
@@ -87,7 +87,7 @@ services:
       start_period: 60s
 
   wizarr:
-    image: ghcr.io/wizarrrr/wizarr:v2026.12.0@sha256:cb78c7c581229792c3534bd1a720b586aeb14347532a08d27888fe11610c623f
+    image: ghcr.io/wizarrrr/wizarr:v2026.12.2@sha256:078d754c15b2f0ea64c0930884e7c183da81df7a104d84e2d9029902805dacef
     container_name: plex-wizarr
     labels:
       homelab.backup: "true"
@@ -217,7 +217,7 @@ services:
     container_name: qbt
     labels:
       homelab.backup: "true"
-    image: linuxserver/qbittorrent:5.3.1@sha256:d8a89f6696f87d5c8490cdea6c18ce997841dd86444920c17989eb4faddd345a
+    image: linuxserver/qbittorrent:5.3.1@sha256:af8cc154ff9011302b023e3e9b62366e6c5abaadacb9cbb18b8c346a2802835e
     restart: always
     network_mode: "service:gluetun-vpn"
     depends_on:
@@ -241,7 +241,7 @@ services:
     container_name: qui
     labels:
       homelab.backup: "true"
-    image: ghcr.io/autobrr/qui:v1.37.0@sha256:73e662791712a01dd1f7565b21792a406e3478f7257937e9e0bb110614cc4075
+    image: ghcr.io/autobrr/qui:v1.40.0@sha256:5f84882afaa8ae814b9284355a9dc9858c56b10b5eed0bf174ac8d9143a673d8
     restart: always
     user: "1000:1000"
     depends_on:
