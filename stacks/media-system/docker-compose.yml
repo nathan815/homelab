@@ -167,6 +167,10 @@ services:
     environment:
       ACCOUNT_admin: admin123
       UID_admin: 1234
+      # CVE-2026-125632 interim mitigation: block anonymous IPC$/svcctl access
+      # until a fixed servercontainers image (Samba 4.23.15+) is available.
+      # The image entrypoint translates _SPACE_ to a space in the option name.
+      SAMBA_GLOBAL_CONFIG_restrict_SPACE_anonymous: "2"
       #SAMBA_VOLUME_CONFIG_plex_flashdrive: "[plex_flashdrive]; path=/shares/plex_flashdrive; available = yes; browsable = yes; writable = yes; read only = no; force user = admin; public = yes; guest ok = yes"
       SAMBA_VOLUME_CONFIG_plexmedia01: "[plexmedia01]; path=/shares/plexmedia01; available = yes; browsable = yes; writable = yes; read only = no; force user = admin; public = no; guest ok = no"
     volumes:
