@@ -23,7 +23,7 @@ services:
 
   viewtube-mongodb:
     restart: unless-stopped
-    image: mongo:7@sha256:8bb4442761a63a8dda452744082cdac9644b429807eb977b42324a63cef59ca4
+    image: mongo:9@sha256:798193aa1672bb8afd04afd2d1cca5db88e9f2f4a269215e984fbb9ecebcdee5
     networks:
       - viewtube
     volumes:
@@ -31,7 +31,7 @@ services:
 
   viewtube-redis:
     restart: unless-stopped
-    image: redis:8@sha256:1f88291b4c57bdf249f02eb085a8669889b2d2954e91d4de5118a5da6b78dd53
+    image: redis:8@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
     networks:
       - viewtube
     volumes:

@@ -1,6 +1,6 @@
 services:
   registry-ui:
-    image: joxit/docker-registry-ui:main@sha256:dfaef1826416283af811b3082e027034fb97a8369713deb3e24a695234df210d
+    image: joxit/docker-registry-ui:main@sha256:1f6353d623be9029c960ab586d7899a2af947b4d78fc4ad33f4881e7813b192f
     restart: always
     ports:
       - "${DOCKER_REGISTRY_PORT}:80"
@@ -19,7 +19,7 @@ services:
     container_name: registry-ui
 
   registry-server:
-    image: registry:3.1.2@sha256:82f6ff4a7f982960c8aa51617fea3aabc485df6e55cce80d22deb1de36f1bc3c
+    image: registry:3.1.5@sha256:b16f50434f3fc0f545c4b340b166b0d80f229c027859729bff1407396d006586
     restart: always
     labels:
       homelab.backup: "true"
